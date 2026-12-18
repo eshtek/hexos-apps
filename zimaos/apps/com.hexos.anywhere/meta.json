@@ -12,7 +12,7 @@
     "amd64",
     "arm64"
   ],
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Anywhere gives each of your apps its own secure web address. You can open them away from home without opening ports on your router. Each address can have its own PIN code or password. An Anywhere license is required. Sign in with your HexOS account to set it up.",
   "screenshot_link": [
     "/apps/com.hexos.anywhere/assets/screenshot-1.png",

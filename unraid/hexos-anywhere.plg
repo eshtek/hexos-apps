@@ -1,10 +1,10 @@
 <?xml version='1.0' standalone='yes'?>
 <!DOCTYPE PLUGIN>
-<PLUGIN name="hexos-anywhere" author="Eshtek" version="2026.12.18a" launch="Settings/HexOSAnywhere" pluginURL="https://raw.githubusercontent.com/eshtek/hexos-apps/main/unraid/hexos-anywhere.plg" support="https://docs.hexos.com/features/remote-access/standalone" min="6.12.0" icon="globe">
+<PLUGIN name="hexos-anywhere" author="Eshtek" version="2026.12.18b" launch="Settings/HexOSAnywhere" pluginURL="https://raw.githubusercontent.com/eshtek/hexos-apps/main/unraid/hexos-anywhere.plg" support="https://docs.hexos.com/features/remote-access/standalone" min="6.12.0" icon="globe">
 
 <CHANGES>
-###2026.12.18a
-- HexOS Anywhere 0.5.2
+###2026.12.18b
+- HexOS Anywhere 0.5.3
 </CHANGES>
 
 <FILE Run="/bin/bash">
@@ -16,9 +16,9 @@ exit 0
 ]]></INLINE>
 </FILE>
 
-<FILE Name="/boot/config/plugins/hexos-anywhere/anywhere-0.5.2.tar.gz">
-<URL>https://github.com/eshtek/hexos-apps/releases/download/v0.5.2/anywhere_linux_amd64.tar.gz</URL>
-<SHA256>7e876c0e41a4816f46d655c21ed5e36066fc9d9297b9998649157ae28d17d0be</SHA256>
+<FILE Name="/boot/config/plugins/hexos-anywhere/anywhere-0.5.3.tar.gz">
+<URL>https://github.com/eshtek/hexos-apps/releases/download/v0.5.3/anywhere_linux_amd64.tar.gz</URL>
+<SHA256>d1630eb27a183f09fc035e40535d6e0aaba0709b0f42489698cd8de18d850812</SHA256>
 </FILE>
 
 <FILE Name="/boot/config/plugins/hexos-anywhere/icon.png">
@@ -158,7 +158,7 @@ exec /usr/local/emhttp/plugins/hexos-anywhere/anywhere "$@"
 <FILE Run="/bin/bash">
 <INLINE><![CDATA[
 mkdir -p /usr/local/emhttp/plugins/hexos-anywhere/images
-if ! tar -xzf /boot/config/plugins/hexos-anywhere/anywhere-0.5.2.tar.gz --no-same-owner -C /usr/local/emhttp/plugins/hexos-anywhere anywhere; then
+if ! tar -xzf /boot/config/plugins/hexos-anywhere/anywhere-0.5.3.tar.gz --no-same-owner -C /usr/local/emhttp/plugins/hexos-anywhere anywhere; then
     echo "The Anywhere download couldn't be unpacked."
     exit 1
 fi
@@ -166,12 +166,12 @@ cp /boot/config/plugins/hexos-anywhere/icon.png /usr/local/emhttp/plugins/hexos-
 chown -R root:root /usr/local/emhttp/plugins/hexos-anywhere
 chmod 755 /usr/local/emhttp/plugins/hexos-anywhere /usr/local/emhttp/plugins/hexos-anywhere/images /usr/local/emhttp/plugins/hexos-anywhere/scripts /usr/local/emhttp/plugins/hexos-anywhere/anywhere
 chmod 644 /usr/local/emhttp/plugins/hexos-anywhere/images/hexos-anywhere.png
-find /boot/config/plugins/hexos-anywhere -maxdepth 1 -name 'anywhere-*.tar.gz' ! -name 'anywhere-0.5.2.tar.gz' -delete
+find /boot/config/plugins/hexos-anywhere -maxdepth 1 -name 'anywhere-*.tar.gz' ! -name 'anywhere-0.5.3.tar.gz' -delete
 echo "17 * * * * /etc/rc.d/rc.hexos-anywhere save >/dev/null 2>&1" >/boot/config/plugins/dynamix/hexos-anywhere.cron
 update_cron
 /etc/rc.d/rc.hexos-anywhere start
 echo
-echo "HexOS Anywhere 0.5.2 is installed."
+echo "HexOS Anywhere 0.5.3 is installed."
 echo "Open it under Settings > HexOS Anywhere, or at port 43710 on this server."
 echo
 ]]></INLINE>
