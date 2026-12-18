@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated_at": "2026-12-18T07:12:47Z",
+  "updated_at": "2026-12-18T07:14:11Z",
   "app_count": 1,
   "base_url": "https://raw.githubusercontent.com/eshtek/hexos-apps/main/zimaos",
   "apps": [
@@ -23,7 +23,7 @@
       "thumbnail": "/apps/com.hexos.anywhere/assets/thumbnail.png",
       "compose_url": "/apps/com.hexos.anywhere/docker-compose.yml",
       "meta_url": "/apps/com.hexos.anywhere/meta.json",
-      "content_hash": "5429dab7"
+      "content_hash": "67b4d864"
     }
   ]
 }

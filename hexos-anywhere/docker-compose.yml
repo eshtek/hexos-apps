@@ -1,6 +1,6 @@
 services:
   anywhere:
-    image: ghcr.io/eshtek/anywhere:0.5.0
+    image: ghcr.io/eshtek/anywhere:0.5.0@sha256:e36b026bb1ad91a898f707c1bec70c90eaa3a2244e7272ade6bed756a8d139d1
     network_mode: host
     restart: on-failure
     environment:
