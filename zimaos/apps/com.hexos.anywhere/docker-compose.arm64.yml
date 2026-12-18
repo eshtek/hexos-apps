@@ -1,7 +1,7 @@
 name: hexos-anywhere
 services:
   anywhere:
-    image: ghcr.io/eshtek/anywhere:0.5.2@sha256:02645aed38e29e822bd52bf5bd3fc63f57ce368be413793c7f7895560ce49e63
+    image: eshtek/anywhere:0.5.2@sha256:02645aed38e29e822bd52bf5bd3fc63f57ce368be413793c7f7895560ce49e63
     deploy:
       resources:
         reservations:
