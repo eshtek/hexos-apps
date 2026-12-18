@@ -1,0 +1,193 @@
+<?xml version='1.0' standalone='yes'?>
+<!DOCTYPE PLUGIN>
+<PLUGIN name="hexos-anywhere" author="Eshtek" version="2026.12.18" launch="Settings/HexOSAnywhere" pluginURL="https://raw.githubusercontent.com/eshtek/hexos-apps/main/unraid/hexos-anywhere.plg" support="https://docs.hexos.com/features/remote-access/standalone" min="6.12.0" icon="globe">
+
+<CHANGES>
+###2026.12.18
+- HexOS Anywhere 0.5.1
+</CHANGES>
+
+<FILE Run="/bin/bash">
+<INLINE><![CDATA[
+[ -x /etc/rc.d/rc.hexos-anywhere ] && /etc/rc.d/rc.hexos-anywhere stop
+rm -f /etc/rc.d/rc.hexos-anywhere /usr/local/sbin/anywhere /etc/logrotate.d/hexos-anywhere
+rm -rf /usr/local/emhttp/plugins/hexos-anywhere
+exit 0
+]]></INLINE>
+</FILE>
+
+<FILE Name="/boot/config/plugins/hexos-anywhere/anywhere-0.5.1.tar.gz">
+<URL>https://github.com/eshtek/hexos-apps/releases/download/v0.5.1/anywhere_linux_amd64.tar.gz</URL>
+<SHA256>a0893ada3b7aa7a5b2110b526e82ad469676fabb55c1a064d70ed96c7be54700</SHA256>
+</FILE>
+
+<FILE Name="/boot/config/plugins/hexos-anywhere/icon.png">
+<URL>https://raw.githubusercontent.com/eshtek/hexos-apps/main/icon.png</URL>
+</FILE>
+
+<FILE Name="/usr/local/emhttp/plugins/hexos-anywhere/env">
+<INLINE><![CDATA[
+# Settings stay on the USB stick. The socket, the logs and the usage counts stay in memory.
+export ANYWHERE_STATE_DIR=/boot/config/plugins/hexos-anywhere/state
+export ANYWHERE_RUNTIME_DIR=/var/lib/hexos-anywhere
+export ANYWHERE_UI_ADDR=:43710
+
+# An owner's own settings, such as another ANYWHERE_UI_ADDR, win over the ones above.
+[ -f /boot/config/plugins/hexos-anywhere/anywhere.cfg ] && . /boot/config/plugins/hexos-anywhere/anywhere.cfg
+]]></INLINE>
+</FILE>
+
+<FILE Name="/usr/local/emhttp/plugins/hexos-anywhere/README.md">
+<INLINE><![CDATA[
+**HexOS Anywhere**
+
+Anywhere gives each of your apps its own secure web address. You can open them away from home without opening ports on your router. Each address can have its own PIN code or password. An Anywhere license is required. Sign in with your HexOS account to set it up.
+]]></INLINE>
+</FILE>
+
+<FILE Name="/usr/local/emhttp/plugins/hexos-anywhere/HexOSAnywhere.page">
+<INLINE><![CDATA[
+Menu="NetworkServices"
+Title="HexOS Anywhere"
+Icon="hexos-anywhere.png"
+Tag="globe"
+---
+<?PHP
+$anywhereRunning = trim(shell_exec('/etc/rc.d/rc.hexos-anywhere status 2>/dev/null') ?? '') === 'running';
+$anywhereAddr = getenv('ANYWHERE_UI_ADDR') ?: trim(shell_exec('. /usr/local/emhttp/plugins/hexos-anywhere/env; echo "$ANYWHERE_UI_ADDR"') ?? '');
+$anywherePort = substr(strrchr($anywhereAddr, ':') ?: ':43710', 1);
+// The sign-in needs the page opened by a local address, so the link uses the server's own.
+$anywhereUrl = 'http://' . $_SERVER['SERVER_ADDR'] . ':' . $anywherePort;
+?>
+<form markdown="1" method="POST" action="/update.php" target="progressFrame">
+<input type="hidden" name="#command" value="/usr/local/emhttp/plugins/hexos-anywhere/scripts/restart">
+
+_(Status)_:
+: <?= $anywhereRunning ? '<span class="green-text">' . _('Running') . '</span>' : '<span class="red-text">' . _('Stopped') . '</span>' ?>
+
+_(Address)_:
+: <a href="<?= htmlspecialchars($anywhereUrl) ?>" target="_blank"><?= htmlspecialchars($anywhereUrl) ?></a>
+
+&nbsp;
+: <input type="button" value="_(Open Anywhere)_" onclick="window.open('<?= htmlspecialchars($anywhereUrl) ?>', '_blank')"<?= $anywhereRunning ? '' : ' disabled' ?>>
+  <input type="submit" value="<?= $anywhereRunning ? _('Restart') : _('Start') ?>">
+</form>
+]]></INLINE>
+</FILE>
+
+<FILE Name="/usr/local/emhttp/plugins/hexos-anywhere/scripts/restart" Mode="0755">
+<INLINE><![CDATA[
+#!/bin/bash
+/etc/rc.d/rc.hexos-anywhere restart
+]]></INLINE>
+</FILE>
+
+<FILE Name="/etc/rc.d/rc.hexos-anywhere" Mode="0755">
+<INLINE><![CDATA[
+#!/bin/bash
+# Starts and stops HexOS Anywhere. Usage: /etc/rc.d/rc.hexos-anywhere start|stop|restart|status|save
+. /usr/local/emhttp/plugins/hexos-anywhere/env
+BIN=/usr/local/emhttp/plugins/hexos-anywhere/anywhere
+PID=/var/run/hexos-anywhere.pid
+LOG=/var/log/hexos-anywhere.log
+USAGE="usage.json usage-slices.json"
+
+running() { [ -f "$PID" ] && kill -0 "$(cat "$PID")" 2>/dev/null; }
+
+# Usage counts change every minute, so the stick only gets a copy when this is called.
+save() {
+    mkdir -p /boot/config/plugins/hexos-anywhere/usage
+    for f in $USAGE; do
+        [ -f "/var/lib/hexos-anywhere/$f" ] || continue
+        cmp -s "/var/lib/hexos-anywhere/$f" "/boot/config/plugins/hexos-anywhere/usage/$f" || cp "/var/lib/hexos-anywhere/$f" "/boot/config/plugins/hexos-anywhere/usage/$f"
+    done
+}
+
+start() {
+    running && return 0
+    mkdir -p "$ANYWHERE_STATE_DIR" /var/lib/hexos-anywhere
+    chmod 700 /var/lib/hexos-anywhere
+    for f in $USAGE; do
+        [ -f "/var/lib/hexos-anywhere/$f" ] || cp "/boot/config/plugins/hexos-anywhere/usage/$f" "/var/lib/hexos-anywhere/$f" 2>/dev/null
+    done
+    nohup "$BIN" serve >>"$LOG" 2>&1 &
+    echo $! >"$PID"
+}
+
+stop() {
+    running || { rm -f "$PID"; return 0; }
+    kill "$(cat "$PID")"
+    for _ in $(seq 1 100); do running || break; sleep 0.2; done
+    running && kill -9 "$(cat "$PID")"
+    rm -f "$PID"
+    save
+}
+
+case "$1" in
+    start) start ;;
+    stop) stop ;;
+    restart) stop; start ;;
+    save) save ;;
+    status) running && echo running || echo stopped ;;
+    *) echo "Usage: $0 start|stop|restart|status|save"; exit 1 ;;
+esac
+]]></INLINE>
+</FILE>
+
+<FILE Name="/usr/local/sbin/anywhere" Mode="0755">
+<INLINE><![CDATA[
+#!/bin/bash
+# The anywhere command, pointed at the same settings the service uses.
+. /usr/local/emhttp/plugins/hexos-anywhere/env
+exec /usr/local/emhttp/plugins/hexos-anywhere/anywhere "$@"
+]]></INLINE>
+</FILE>
+
+<FILE Name="/etc/logrotate.d/hexos-anywhere" Mode="0644">
+<INLINE><![CDATA[
+/var/log/hexos-anywhere.log /var/lib/hexos-anywhere/netbird.log {
+    size 1M
+    rotate 1
+    copytruncate
+    missingok
+    notifempty
+}
+]]></INLINE>
+</FILE>
+
+<FILE Run="/bin/bash">
+<INLINE><![CDATA[
+mkdir -p /usr/local/emhttp/plugins/hexos-anywhere/images
+if ! tar -xzf /boot/config/plugins/hexos-anywhere/anywhere-0.5.1.tar.gz --no-same-owner -C /usr/local/emhttp/plugins/hexos-anywhere anywhere; then
+    echo "The Anywhere download couldn't be unpacked."
+    exit 1
+fi
+cp /boot/config/plugins/hexos-anywhere/icon.png /usr/local/emhttp/plugins/hexos-anywhere/images/hexos-anywhere.png
+chown -R root:root /usr/local/emhttp/plugins/hexos-anywhere
+chmod 755 /usr/local/emhttp/plugins/hexos-anywhere /usr/local/emhttp/plugins/hexos-anywhere/images /usr/local/emhttp/plugins/hexos-anywhere/scripts /usr/local/emhttp/plugins/hexos-anywhere/anywhere
+chmod 644 /usr/local/emhttp/plugins/hexos-anywhere/images/hexos-anywhere.png
+find /boot/config/plugins/hexos-anywhere -maxdepth 1 -name 'anywhere-*.tar.gz' ! -name 'anywhere-0.5.1.tar.gz' -delete
+echo "17 * * * * /etc/rc.d/rc.hexos-anywhere save >/dev/null 2>&1" >/boot/config/plugins/dynamix/hexos-anywhere.cron
+update_cron
+/etc/rc.d/rc.hexos-anywhere start
+echo
+echo "HexOS Anywhere 0.5.1 is installed."
+echo "Open it under Settings > HexOS Anywhere, or at port 43710 on this server."
+echo
+]]></INLINE>
+</FILE>
+
+<FILE Run="/bin/bash" Method="remove">
+<INLINE><![CDATA[
+[ -x /etc/rc.d/rc.hexos-anywhere ] && /etc/rc.d/rc.hexos-anywhere stop
+rm -f /etc/rc.d/rc.hexos-anywhere /usr/local/sbin/anywhere /etc/logrotate.d/hexos-anywhere /boot/config/plugins/dynamix/hexos-anywhere.cron /boot/config/plugins/hexos-anywhere/icon.png
+rm -f /boot/config/plugins/hexos-anywhere/anywhere-*.tar.gz
+rm -rf /usr/local/emhttp/plugins/hexos-anywhere /var/lib/hexos-anywhere
+update_cron
+echo
+echo "HexOS Anywhere is removed. Its settings were kept in /boot/config/plugins/hexos-anywhere."
+echo
+]]></INLINE>
+</FILE>
+
+</PLUGIN>
