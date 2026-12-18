@@ -1,0 +1,32 @@
+name: hexos-anywhere
+services:
+  anywhere:
+    image: ghcr.io/eshtek/anywhere:0.5.0
+    deploy:
+      resources:
+        reservations:
+          memory: 128M
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      ANYWHERE_STATE_DIR: /data
+      ANYWHERE_UI_ADDR: ":43710"
+    volumes:
+      - type: bind
+        source: /DATA/AppData/$AppID/data
+        target: /data
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+    container_name: hexos-anywhere
+x-casaos:
+  id: com.hexos.anywhere
+  main: anywhere
+  icon: "https://raw.githubusercontent.com/eshtek/hexos-apps/main/zimaos/apps/com.hexos.anywhere/assets/icon.png"
+  title:
+    en_US: "HexOS Anywhere"
+  index: /
+  port_map: "43710"
+  scheme: http
+  version: "0.5.0"

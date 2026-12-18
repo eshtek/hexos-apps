@@ -1,0 +1,38 @@
+name: hexos-anywhere
+services:
+  anywhere:
+    image: ghcr.io/eshtek/anywhere:0.5.0
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      ANYWHERE_STATE_DIR: /data
+      ANYWHERE_UI_ADDR: ":43710"
+    volumes:
+      - /DATA/AppData/hexos-anywhere/data:/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+x-casaos:
+  id: com.hexos.anywhere
+  store_app_id: hexos-anywhere
+  main: anywhere
+  architectures:
+    - amd64
+    - arm64
+  category: Networking
+  version: "0.5.0"
+  author: "Eshtek"
+  developer: "Eshtek"
+  icon: "https://raw.githubusercontent.com/eshtek/hexos-apps/main/icon.png"
+  index: /
+  port_map: "43710"
+  scheme: http
+  website: "https://hexos.com/anywhere"
+  support: "https://docs.hexos.com/features/remote-access/standalone"
+  title:
+    en_us: "HexOS Anywhere"
+    en_US: "HexOS Anywhere"
+  tagline:
+    en_us: "Open your apps from anywhere."
+    en_US: "Open your apps from anywhere."
+  description:
+    en_us: "Anywhere gives each of your apps its own secure web address. You can open them away from home without opening ports on your router. Each address can have its own PIN code or password. An Anywhere license is required. Sign in with your HexOS account to set it up."
+    en_US: "Anywhere gives each of your apps its own secure web address. You can open them away from home without opening ports on your router. Each address can have its own PIN code or password. An Anywhere license is required. Sign in with your HexOS account to set it up."

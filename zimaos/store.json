@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "store_id": "hexos-apps",
+  "name": "HexOS Apps",
+  "description": "Apps from HexOS. Open your apps from anywhere.",
+  "maintainer": "Eshtek",
+  "url": "https://github.com/eshtek/hexos-apps"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "com.hexos.anywhere",
+  "title": "HexOS Anywhere",
+  "tagline": "Open your apps from anywhere.",
+  "category": "Networking",
+  "categories": [
+    "networking"
+  ],
+  "author": "Eshtek",
+  "developer": "Eshtek",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "version": "0.5.0",
+  "description": "Anywhere gives each of your apps its own secure web address. You can open them away from home without opening ports on your router. Each address can have its own PIN code or password. An Anywhere license is required. Sign in with your HexOS account to set it up.",
+  "screenshot_link": [
+    "/apps/com.hexos.anywhere/assets/screenshot-1.png",
+    "/apps/com.hexos.anywhere/assets/screenshot-2.png",
+    "/apps/com.hexos.anywhere/assets/screenshot-3.png"
+  ],
+  "thumbnail": "/apps/com.hexos.anywhere/assets/thumbnail.png",
+  "tips": {},
+  "update_at": "2026-12-18",
+  "website": "https://hexos.com/anywhere",
+  "support": "https://docs.hexos.com/features/remote-access/standalone",
+  "docs": "https://docs.hexos.com/features/remote-access/standalone",
+  "release_note": "",
+  "base_url": "https://raw.githubusercontent.com/eshtek/hexos-apps/main/zimaos",
+  "min_memory": 134217728,
+  "min_image_size": {
+    "amd64": 43172388,
+    "arm64": 43172388
+  }
+}
