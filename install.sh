@@ -69,9 +69,27 @@ install -m 755 "$tmp/anywhere" "$dir/anywhere"
 
 echo "Installed $("$dir/anywhere" version 2>/dev/null || echo anywhere) to $dir/anywhere"
 case ":$PATH:" in
-    *":$dir:"*) echo "Next: anywhere login" ;;
-    *)
-        echo "$dir is not on your PATH. Add it, or run the program by its full path:"
-        echo "  $dir/anywhere login"
+    *":$dir:"*)
+        echo "Next: anywhere login"
+        exit 0
         ;;
 esac
+
+# The folder isn't on PATH, so it goes in the shell's startup file for new terminals.
+case "$(basename "${SHELL:-sh}")" in
+    zsh) rc="$HOME/.zshrc" ;;
+    bash) if [ "$(uname -s)" = Darwin ]; then rc="$HOME/.bash_profile"; else rc="$HOME/.bashrc"; fi ;;
+    *) rc="" ;;
+esac
+line="export PATH=\"$dir:\$PATH\""
+if [ -n "$rc" ]; then
+    if ! grep -qsF "$line" "$rc"; then
+        printf '\n# Added by the HexOS Anywhere installer\n%s\n' "$line" >> "$rc"
+    fi
+    echo "Added $dir to your PATH in $rc. Open a new terminal, or run this one first:"
+    echo "  $line"
+    echo "Next: anywhere login"
+else
+    echo "$dir is not on your PATH. Add it, or run the program by its full path:"
+    echo "  $dir/anywhere login"
+fi
