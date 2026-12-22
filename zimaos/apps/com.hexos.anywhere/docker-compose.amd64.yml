@@ -1,7 +1,7 @@
 name: hexos-anywhere
 services:
   anywhere:
-    image: eshtek/anywhere:0.5.4@sha256:bad0f9e86625400dec454618e7d4935a94eda6c97ee82178c4e55d5f3aa297c4
+    image: eshtek/anywhere:0.5.5@sha256:089b8f1f3aace3f17b6605524c3fc9ea242e373486a6c4a008d98260732e2299
     deploy:
       resources:
         reservations:
@@ -29,4 +29,4 @@ x-casaos:
   index: /
   port_map: "43710"
   scheme: http
-  version: "0.5.4"
+  version: "0.5.5"

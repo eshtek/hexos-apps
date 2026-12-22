@@ -4,7 +4,7 @@ name: "HexOS Anywhere"
 tagline: "Open your apps from anywhere."
 icon: "https://raw.githubusercontent.com/eshtek/hexos-apps/main/icon-square.png"
 category: networking
-version: "0.5.4"
+version: "0.5.5"
 port: 38710
 description: "Anywhere gives each of your apps its own secure web address. You can open them away from home without opening ports on your router. Each address can have its own PIN code or password. An Anywhere license is required. Sign in with your HexOS account to set it up."
 developer: "Eshtek"
