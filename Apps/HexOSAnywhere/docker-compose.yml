@@ -1,7 +1,7 @@
 name: hexos-anywhere
 services:
   anywhere:
-    image: eshtek/anywhere:0.5.8@sha256:ec0b8f86a637005880bbc8d6bac440972c3c86a42c3845f2a63a92299eb92895
+    image: eshtek/anywhere:0.5.9@sha256:555ec3557c42c3ca4270caea26f5f46a8755b3718133bfec30bc654a6e86d8e3
     network_mode: host
     restart: unless-stopped
     environment:
@@ -18,7 +18,7 @@ x-casaos:
     - amd64
     - arm64
   category: Networking
-  version: "0.5.8"
+  version: "0.5.9"
   author: "Eshtek"
   developer: "Eshtek"
   icon: "https://raw.githubusercontent.com/eshtek/hexos-apps/main/icon.png"
