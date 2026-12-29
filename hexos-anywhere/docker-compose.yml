@@ -1,6 +1,6 @@
 services:
   anywhere:
-    image: eshtek/anywhere:0.5.7@sha256:756b97bd292bc71a62f758b0df13ba83eeac6e2de505e3f7e3d230bb503fcc22
+    image: eshtek/anywhere:0.5.8@sha256:ec0b8f86a637005880bbc8d6bac440972c3c86a42c3845f2a63a92299eb92895
     network_mode: host
     restart: on-failure
     environment:
